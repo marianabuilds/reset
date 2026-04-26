@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+<div class="book" id="book" aria-label="Reset pages">
+  <!-- Page 0: Reset entry -->
+  <section class="page" data-page="0" aria-label="Reset">
+    <div class="reset-entry">
+      <button class="reset-btn" id="reset-btn" onclick="enterReset()">Press me</button>
+    </div>
+  </section>
+
+  <!-- Page 1: Affirmation -->
+  <section class="page" data-page="1" aria-label="Affirmation">
+    <div class="page-inner">
+      <div class="page-top">
+        <div class="page-kicker" id="kit-date"></div>
+        <div class="page-nav">
+          <button class="nav-btn" onclick="goPage(0)">←</button>
+          <button class="nav-btn" onclick="goPage(2)">→</button>
+        </div>
+      </div>
+      <div class="s">
+        <p class="s-label">Today's affirmation</p>
+        <p class="aff-text" id="aff-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 2: Breathing -->
+  <section class="page" data-page="2" aria-label="Breathing">
+    <div class="page-inner">
+      <div class="page-top">
+        <div class="page-kicker">Ground yourself</div>
+        <div class="page-nav">
+          <button class="nav-btn" onclick="goPage(1)">←</button>
+          <button class="nav-btn" onclick="goPage(3)">→</button>
+        </div>
+      </div>
+      <div class="card breathe-card">
+        <div>
+          <p class="breathe-label">Box breathing</p>
+          <p class="breathe-sub">Inhale 4 &middot; Hold 4 &middot; Exhale 4 &middot; Hold 4</p>
+        </div>
+        <div class="breathe-right">
+          <div class="breathe-orb" id="breathe-orb"></div>
+          <button class="breathe-btn" id="breathe-btn" onclick="toggleBreathe()">Begin</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Page 3: Story -->
+  <section class="page" data-page="3" aria-label="Story">
+    <div class="page-inner">
+      <div class="page-top">
+        <div class="page-kicker">Story of the day &middot; <span id="story-counter"></span></div>
+        <div class="page-nav">
+          <button class="nav-btn" onclick="goPage(2)">←</button>
+          <button class="nav-btn" onclick="goPage(4)">→</button>
+        </div>
+      </div>
+      <div class="card story-card" id="story-card"></div>
+    </div>
+  </section>
+
+  <!-- Page 4: Quotes -->
+  <section class="page" data-page="4" aria-label="Quotes">
+    <div class="page-inner">
+      <div class="page-top">
+        <div class="page-kicker">Words that held people up</div>
+        <div class="page-nav">
+          <button class="nav-btn" onclick="goPage(3)">←</button>
+          <button class="nav-btn" onclick="goPage(5)">→</button>
+        </div>
+      </div>
+      <div class="carousel-track" id="q-track"></div>
+      <div class="carousel-dots" id="q-dots"></div>
+    </div>
+  </section>
+
+  <!-- Page 5: Photos -->
+  <section class="page" data-page="5" aria-label="Photos">
+    <div class="page-inner">
+      <div class="page-top">
+        <div class="page-kicker">Your people &middot; tap to reveal</div>
+        <div class="page-nav">
+          <button class="nav-btn" onclick="goPage(4)">←</button>
+          <button class="nav-btn" onclick="goPage(6)">→</button>
+        </div>
+      </div>
+      <div class="photos-grid" id="photos-grid"></div>
+    </div>
+  </section>
+
+  <!-- Page 6: Music -->
+  <section class="page" data-page="6" aria-label="Music">
+    <div class="page-inner">
+      <div class="page-top">
+        <div class="page-kicker">Music</div>
+        <div class="page-nav">
+          <button class="nav-btn" onclick="goPage(5)">←</button>
+          <button class="nav-btn" onclick="goPage(0)">Press me</button>
+        </div>
+      </div>
+
+      <div class="card music-card">
+        <div class="music-controls">
+          <div class="music-title">
+            <strong id="music-now">Mellow playlist</strong>
+            <span id="music-sub">Pick a track, then play.</span>
+          </div>
+          <button class="music-btn" id="music-toggle" onclick="toggleMusic()">
+            Play
+          </button>
+        </div>
+
+        <div style="padding: 0 10px 10px;">
+          <select id="music-track" class="nav-btn" style="width: 100%;" onchange="selectTrack()">
+            <option value="">Loading tracks…</option>
+          </select>
+        </div>
+
+        <div id="yt-wrap" aria-live="polite"></div>
+
+        <div class="music-meta">
+          <a class="music-link" id="music-link" href="#" target="_blank" rel="noopener" style="display:none"></a>
+          <span class="music-status" id="music-status"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ─── DATA ──────────────────────────────────────── */
+
+const AFFIRMATIONS = [
+  "I have survived every hard day so far. This one is no different.",
+  "Having an amazing life and feeling pain at the same time — both are true. I am human.",
+  "I don't need to figure it all out right now. The next small step is enough.",
+  "The people who love me are real. My worth is real. This feeling is temporary.",
+  "I am allowed to feel everything I feel without needing to explain it.",
+  "Being lost doesn't mean I am gone. I am still here, and that is everything.",
+  "I choose to be gentle with myself today, the way I would with someone I love.",
+  "Rest is not giving up. Rest is how I keep going.",
+  "My story isn't over. The hardest chapters are not the last ones.",
+  "I don't have to be okay today. I just have to stay.",
+  "Even when I can't feel it, I matter deeply to the people around me.",
+  "Strength is not the absence of pain. It's continuing anyway.",
+];
+
+const STORIES = [
+  {
+    name: "Albert Einstein", era: "Physicist · 1879–1955",
+    headline: "The boy who couldn't speak until he was four became the mind that rewrote the universe.",
+    body: `Einstein didn't speak until age four. By nine, teachers told his parents he was <strong>mentally slow</strong>. He failed his university entrance exam. After finally graduating, no professor would hire him — he spent years as a low-level patent clerk, overlooked and invisible.\n\nIn that patent office, between routine filings, he wrote four papers in a single year — one introducing special relativity, another laying the groundwork for quantum mechanics. The scientific world called it his <em>Annus Mirabilis</em>. He was twenty-six, with no lab, no title, no colleagues.\n\n<strong>"I have no special talent. I am only passionately curious."</strong>`,
+    takeaway: "The world's verdict on who you are right now is not the final word. Your most important work may be growing in the quiet corner you've been pushed into.",
+    ytq: "Albert Einstein biography documentary life story",
+  },
+  {
+    name: "Dolly Parton", era: "Singer, Songwriter · 1946–present",
+    headline: "She grew up in a one-room cabin with no electricity, then wrote a song the whole world would come to know.",
+    body: `Dolly was the fourth of twelve children. Her family was so poor her father paid the doctor who delivered her with a bag of cornmeal. The industry told her to change — her look, her accent, her name. She refused every single time.\n\nHer partner sold the rights to her most famous song without telling her. Elvis Presley's manager called and said Elvis wanted to record it — but only if Dolly handed over half the publishing rights. She said no to Elvis. She had written that song about leaving her mentor to go out on her own. <strong>She was not about to sign away its soul.</strong>\n\nWhen Whitney Houston recorded it in 1992, it became one of the best-selling singles of all time. Dolly's royalty check funded a literacy program that has now gifted over 200 million books to children who grew up just like she did.`,
+    takeaway: "What you create from your pain is yours. The thing you almost gave away for approval might be the thing that changes the world.",
+    ytq: "Dolly Parton life story documentary interview",
+  },
+  {
+    name: "Victor Hugo", era: "Author · 1802–1885",
+    headline: "He was exiled from his country for nineteen years. He wrote Les Misérables anyway.",
+    body: `In 1851, Hugo publicly condemned Napoleon III's seizure of power. Within weeks he fled France under threat of arrest. He would not return for nineteen years.\n\nHe lived on the island of Guernsey, far from everything he had built. He sat at a standing desk he built himself and wrote a novel about a man condemned by society, hunted across decades, yet never losing belief in human dignity.\n\n<em>Les Misérables</em> was published in 1862. He was sixty. The first print run sold out in hours. Readers wept in the streets of Paris — the city that had thrown him out. <strong>The man in exile had written the story of an entire people's longing to be seen.</strong>`,
+    takeaway: "Being pushed out of the place you belong does not end your story. Sometimes the wilderness is where the most important work happens.",
+    ytq: "Victor Hugo Les Misérables biography documentary",
+  },
+  {
+    name: "J.K. Rowling", era: "Author · 1965–present",
+    headline: "Clinically depressed, on welfare, raising a baby alone — writing a story about a boy who didn't know he was magic.",
+    body: `In 1993, Rowling's mother died. Her marriage collapsed. She moved to Edinburgh with her infant daughter and qualified for government welfare. She later described herself as <strong>"the biggest failure I knew."</strong> She was clinically diagnosed with depression. In her darkest months she considered ending her life.\n\nShe kept writing. In cafes, during her daughter's naps. She finished her manuscript and sent it to twelve literary agents. Twelve rejected it. A thirteenth took a chance.\n\nThe publisher told her to get a day job — children's books didn't make money.\n\n<em>"Rock bottom became the solid foundation on which I rebuilt my life."</em>`,
+    takeaway: "Failure can strip you down to exactly who you are. And sometimes that's the only place where the most honest, most powerful thing you have to say can finally emerge.",
+    ytq: "JK Rowling Harvard commencement speech 2008",
+  },
+  {
+    name: "Frida Kahlo", era: "Painter · 1907–1954",
+    headline: "She spent months in a full-body cast, staring at a mirror above her bed. She painted what she saw.",
+    body: `At eighteen, a bus Frida was riding collided with a streetcar. A steel handrail drove through her pelvis. She broke her spinal column, her collarbone, her right leg in eleven places. Doctors didn't think she'd survive.\n\nShe survived. Months in a plaster cast, unable to move. Her family rigged a mirror above her bed. She began painting her own reflection — her pain, her body, her inner world — on small canvases balanced on her cast. <strong>She had never seriously painted before the accident.</strong>\n\nShe created 143 paintings over her lifetime. A third are self-portraits. Her work hung in the Louvre.\n\n<em>"I tried to drown my sorrows, but the bastards learned how to swim."</em>`,
+    takeaway: "What immobilizes you can become the thing that makes you look inward — and inward is sometimes where your most honest self has been waiting.",
+    ytq: "Frida Kahlo biography documentary life story",
+  },
+  {
+    name: "Ludwig van Beethoven", era: "Composer · 1770–1827",
+    headline: "He went completely deaf. Then he wrote some of the most powerful music the world has ever heard.",
+    body: `Beethoven began losing his hearing in his late twenties. By his mid-thirties he was profoundly deaf. He communicated by writing on small notepads visitors would carry.\n\nIn 1802 he wrote a letter to his brothers that he never sent. In it he confessed he had considered suicide. That only his art had stopped him: <strong>"It seemed impossible for me to leave the world before I had brought forth all that I felt it was my calling to produce."</strong>\n\nWhat followed was some of the greatest music ever composed — his Fifth Symphony, his Sixth, his Ninth. He conducted the Ninth's premiere unable to hear a single note. He turned to face the audience because he couldn't hear the orchestra behind him. He saw them standing. He could not hear why.`,
+    takeaway: "What you rely on most is not always what sustains you. Sometimes what remains — the vision, the drive — is enough to finish the most important work of your life.",
+    ytq: "Beethoven biography documentary deaf composer",
+  },
+  {
+    name: "Vincent van Gogh", era: "Painter · 1853–1890",
+    headline: "He sold one painting in his lifetime. Now his work sells for over $100 million.",
+    body: `Van Gogh started painting at twenty-seven, after failing as an art dealer, a teacher, and a lay preacher. He was considered unstable, difficult, lost.\n\nHe wrote over 800 letters to his brother Theo — filled with loneliness and also tremendous beauty. He sold almost nothing. He spent periods in a psychiatric hospital. He died at thirty-seven.\n\n<strong>In his lifetime, he sold exactly one painting.</strong>\n\nToday he is considered one of the greatest painters who ever lived. The Starry Night, painted during a single night from his room in the asylum, hangs in MoMA. Millions stand in front of it every year and feel something they cannot put into words.\n\n<em>"I am seeking. I am striving. I am in it with all my heart."</em>`,
+    takeaway: "Your work may not be recognized in your time. Make it with your whole heart anyway — that is the only part that lasts.",
+    ytq: "Vincent van Gogh biography documentary life story",
+  },
+  {
+    name: "Oprah Winfrey", era: "Media leader · 1954–present",
+    headline: "Born in rural poverty, abused as a child, fired from her first TV job — she built the most powerful media platform of a generation.",
+    body: `Oprah was born on a farm in rural Mississippi to an unmarried teenage mother. She grew up in poverty, shuttled between family members. Between ages nine and thirteen she was sexually abused. At fourteen she gave birth to a premature baby who died shortly after.\n\nIn 1976, a news director told her she was <strong>"unfit for television news"</strong> and moved her to a low-rated morning talk show — expecting it to fail quietly.\n\nWithin months she turned it into the highest-rated show in Baltimore. She became the first Black female billionaire in North American history — not through inheritance, but by building something that had never existed: a platform where real human pain was treated as worthy of the room.\n\nShe has said the experiences that could have destroyed her became the source of her ability to sit with other people's pain without flinching.`,
+    takeaway: "The things that shaped your pain are not the ceiling on your life. They can become the depth from which you understand others — and that depth is irreplaceable.",
+    ytq: "Oprah Winfrey life story biography documentary",
+  },
+  {
+    name: "Maya Angelou", era: "Poet, Author · 1928–2014",
+    headline: "She didn't speak for five years as a child. She grew up to become the nation's poet laureate.",
+    body: `When Maya was seven, she told her family the name of the man who had abused her. He was killed shortly after. Believing her words had caused his death, she stopped speaking entirely.\n\nFor five years, she was mute.\n\nA teacher named Bertha Flowers reached her. She gave her books and said: <strong>"Language is the way a human being reaches out across the silence."</strong> Maya began to read. Then to write. Then to speak again.\n\nShe wrote <em>I Know Why the Caged Bird Sings</em> at forty-one. She wrote the poem for Bill Clinton's inauguration. She held honorary degrees from more than fifty universities.\n\n<em>"There is no greater agony than bearing an untold story inside you."</em>`,
+    takeaway: "Your voice — however long it has been silent — is not gone. And when it returns, it will carry everything it held through the quiet.",
+    ytq: "Maya Angelou biography documentary life story",
+  },
+  {
+    name: "Wilma Rudolph", era: "Athlete · 1940–1994",
+    headline: "Doctors said she would never walk. At twenty, she was the fastest woman on earth.",
+    body: `Wilma was born prematurely, the twentieth of twenty-two children, in rural Tennessee. She contracted polio at four, leaving her left leg paralyzed. Doctors fitted her with a metal brace and said she would never walk without it.\n\nEvery week her mother drove her to the nearest hospital that would treat a Black child — 50 miles each way. Her siblings took turns massaging her leg every day. At nine, she removed the brace and walked unassisted. Her doctor said it was medically impossible.\n\nAt twelve she began running. <strong>She lost every race.</strong> She kept going. At the 1960 Rome Olympics she became the first American woman to win three gold medals in a single Games.\n\n<em>"The doctor told me I would never walk. My mother told me I would. I believed my mother."</em>`,
+    takeaway: "One person believing in you — really believing — can change the physics of what's possible.",
+    ytq: "Wilma Rudolph biography Olympic story documentary",
+  },
+  {
+    name: "Charlie Chaplin", era: "Actor, Director · 1889–1977",
+    headline: "He grew up in Victorian London workhouses. He became the most famous person on earth.",
+    body: `Chaplin's mother spent much of his childhood in and out of mental institutions. His father was absent. By age seven he and his brother were in the Hanwell Schools for Orphans — the Victorian workhouse. They were malnourished and regularly moved.\n\nHe taught himself to perform by watching the acts his mother had done before her illness. At twenty-four, he arrived in Hollywood with a borrowed suitcase.\n\nWithin a year he had created <strong>The Tramp</strong> — the little man with worn shoes, a borrowed cane, and an unbreakable dignity — and the whole world recognized something in him. He became the first global film star.\n\nThe Tramp never spoke. Chaplin knew the feeling needed no words: the feeling of being small, overlooked, a little beaten-up, and still refusing to quit.`,
+    takeaway: "The character that moves the world is often the one shaped by real loss. What you've lived through is the source of your resonance.",
+    ytq: "Charlie Chaplin biography documentary life story",
+  },
+  {
+    name: "Nikola Tesla", era: "Inventor · 1856–1943",
+    headline: "He invented the system that powers the modern world. He died penniless and alone in a hotel room.",
+    body: `Tesla arrived in New York with four cents in his pocket. Edison dismissed his ideas about alternating current. Tesla was right.\n\nHe won the contract to power the 1893 World's Fair, then signed away his royalties — one of the most selfless and devastating financial decisions in history — so his partner wouldn't go bankrupt. His financier pulled funding and blacklisted him when he realized Tesla was building something that couldn't be metered and sold for profit.\n\n<strong>Tesla spent his final years alone, obsessive, broke,</strong> feeding pigeons outside his hotel window.\n\nThe unit of magnetic flux density is called a Tesla. Every time you charge anything wirelessly, you are using his system. The world built itself on what he gave away.`,
+    takeaway: "Greatness is not always rewarded in its own time. Some work is for the future — and the future remembers, even when the present does not.",
+    ytq: "Nikola Tesla biography documentary life story",
+  },
+];
+
+const QUOTES = [
+  { t: "You don't have to see the whole staircase. Just take the first step.", a: "Martin Luther King Jr." },
+  { t: "Even the darkest night will end and the sun will rise.", a: "Victor Hugo" },
+  { t: "The most beautiful people are those who have known defeat, suffering, struggle — and found their way out.", a: "Elisabeth Kübler-Ross" },
+  { t: "Fall seven times, stand up eight.", a: "Japanese Proverb" },
+  { t: "You are braver than you believe, stronger than you seem, and smarter than you think.", a: "A.A. Milne" },
+  { t: "I tried to drown my sorrows, but the bastards learned how to swim.", a: "Frida Kahlo" },
+  { t: "Rock bottom became the solid foundation on which I rebuilt my life.", a: "J.K. Rowling" },
+  { t: "I am seeking. I am striving. I am in it with all my heart.", a: "Vincent van Gogh" },
+  { t: "Storms make trees take deeper roots.", a: "Dolly Parton" },
+  { t: "There is no greater agony than bearing an untold story inside you.", a: "Maya Angelou" },
+  { t: "I have no special talent. I am only passionately curious.", a: "Albert Einstein" },
+  { t: "The doctor told me I would never walk. My mother told me I would. I believed my mother.", a: "Wilma Rudolph" },
+];
+
+const PHOTO_SLOTS = [
+  { label: "They need you",        sub: "You are someone's whole world" },
+  { label: "Do it for them",       sub: "Your strength is their anchor" },
+  { label: "They believe in you",  sub: "Even when you can't" },
+  { label: "They love you",        sub: "Completely, as you are" },
+  { label: "Their smile",          sub: "The one you never want to miss" },
+  { label: "This is why",          sub: "Your reason to keep going" },
+];
+
+const PLAYLIST_LIST_ID = "PL27xs-wsc17jKA6v0grV3BVEDfb3hussr";
+let currentMusicVideoId = null;
+let musicPlaying = false;
+
+/* ─── UTILS ─────────────────────────────────────── */
+function dayIdx(arr) {
+  const d = Math.floor((Date.now() - new Date('2024-01-01')) / 86400000);
+  return d % arr.length;
+}
+
+/* ─── BOOK NAV ──────────────────────────────────── */
+function bookEl() { return document.getElementById('book'); }
+
+function goPage(n) {
+  const book = bookEl();
+  if (!book) return;
+  const pageWidth = book.clientWidth;
+  book.scrollTo({ left: pageWidth * n, behavior: 'smooth' });
+}
+
+function enterReset() {
+  initContent();
+
+  const p0 = document.querySelector('.page[data-page="0"]');
+  const p1 = document.querySelector('.page[data-page="1"]');
+  p1?.classList.add('incoming');
+
+  requestAnimationFrame(() => {
+    p0?.classList.add('leaving');
+    setTimeout(() => {
+      goPage(1);
+      setTimeout(() => p1?.classList.remove('incoming'), 700);
+    }, 220);
+  });
+}
+
+function initDate() {
+  const d = new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const el = document.getElementById('kit-date');
+  if (el) el.textContent = d;
+}
+
+/* ─── AFFIRMATION ───────────────────────────────── */
+function renderAff() {
+  document.getElementById('aff-text').textContent = AFFIRMATIONS[dayIdx(AFFIRMATIONS)];
+}
+
+/* ─── STORY ─────────────────────────────────────── */
+function renderStory() {
+  const i = dayIdx(STORIES);
+  const s = STORIES[i];
+  document.getElementById('story-counter').textContent = `${i + 1} of ${STORIES.length}`;
+  const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(s.ytq)}`;
+  const bodyOneParagraph = s.body
+    .replace(/\s*\n+\s*/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  document.getElementById('story-card').innerHTML = `
+    <div class="story-meta">
+      <span class="story-name">${s.name}</span>
+      <span class="story-era">${s.era}</span>
+    </div>
+    <h2 class="story-headline">${s.headline}</h2>
+    <div class="story-body">${bodyOneParagraph}</div>
+    <div class="story-takeaway">
+      <strong>What this means for you today →</strong><br>${s.takeaway}
+    </div>
+    <a href="${ytUrl}" target="_blank" rel="noopener" class="story-yt">
+      Watch their story on YouTube →
+    </a>
+  `;
+}
+
+/* ─── QUOTES CAROUSEL ───────────────────────────── */
+let qIdx = 0, qTimer;
+
+function renderCarousel() {
+  document.getElementById('q-track').innerHTML = QUOTES.map(q =>
+    `<div class="quote-slide"><blockquote>"${q.t}"</blockquote><cite>— ${q.a}</cite></div>`
+  ).join('');
+
+  document.getElementById('q-dots').innerHTML = QUOTES.map((_, i) =>
+    `<button class="dot${i===0?' on':''}" onclick="qGo(${i})"></button>`
+  ).join('');
+
+  const track = document.getElementById('q-track');
+  track.addEventListener('scroll', () => {
+    const idx = Math.round(track.scrollLeft / track.offsetWidth);
+    if (idx !== qIdx) qSetDot(idx);
+  }, { passive: true });
+}
+
+function qGo(idx) {
+  qIdx = ((idx % QUOTES.length) + QUOTES.length) % QUOTES.length;
+  const track = document.getElementById('q-track');
+  track.scrollTo({ left: qIdx * track.offsetWidth, behavior: 'smooth' });
+  qSetDot(qIdx);
+  clearInterval(qTimer);
+  qTimer = setInterval(() => qGo(qIdx + 1), 5500);
+}
+
+function qSetDot(idx) {
+  qIdx = idx;
+  document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === idx));
+}
+
+/* ─── PHOTOS ────────────────────────────────────── */
+function storedPhotos() {
+  try { return JSON.parse(localStorage.getItem('rk_photos') || '{}'); }
+  catch { return {}; }
+}
+
+function savePhoto(i, url) {
+  try {
+    const p = storedPhotos(); p[i] = url;
+    localStorage.setItem('rk_photos', JSON.stringify(p));
+  } catch(e) { console.warn('Storage limit', e); }
+}
+
+function renderPhotos() {
+  const stored = storedPhotos();
+  document.getElementById('photos-grid').innerHTML = PHOTO_SLOTS.map((slot, i) => {
+    const has = !!stored[i];
+    return `
+      <div class="photo-slot${has ? '' : ' empty'}" id="sl-${i}" onclick="tapSlot(${i})">
+        <input type="file" id="fi-${i}" accept="image/*" onchange="onFile(event,${i})" />
+        ${has ? `<img src="${stored[i]}" />` : ''}
+        <div class="p-cover">
+          <div class="p-dot"></div>
+          <div class="p-label">${slot.label}</div>
+          <div class="p-sub">${slot.sub}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function tapSlot(i) {
+  const stored = storedPhotos();
+  if (stored[i]) {
+    document.getElementById(`sl-${i}`).classList.toggle('revealed');
+  } else {
+    document.getElementById(`fi-${i}`).click();
+  }
+}
+
+function onFile(e, i) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    savePhoto(i, ev.target.result);
+    const sl = document.getElementById(`sl-${i}`);
+    sl.classList.remove('empty');
+    let img = sl.querySelector('img');
+    if (!img) { img = document.createElement('img'); sl.prepend(img); }
+    img.src = ev.target.result;
+    setTimeout(() => sl.classList.add('revealed'), 60);
+  };
+  r.readAsDataURL(file);
+}
+
+/* ─── BREATHING ─────────────────────────────────── */
+let breathing = false;
+function toggleBreathe() {
+  breathing = !breathing;
+  document.getElementById('breathe-orb').classList.toggle('on', breathing);
+  const btn = document.getElementById('breathe-btn');
+  btn.textContent = breathing ? 'Stop' : 'Begin';
+  btn.classList.toggle('on', breathing);
+}
+
+/* ─── MUSIC ─────────────────────────────────────── */
+function setMusicStatus(t) {
+  const el = document.getElementById('music-status');
+  if (!el) return;
+  el.textContent = t || '';
+}
+
+function setMusicLink(href, label) {
+  const a = document.getElementById('music-link');
+  if (!a) return;
+  if (!href) {
+    a.style.display = 'none';
+    a.removeAttribute('href');
+    a.textContent = '';
+    return;
+  }
+  a.style.display = '';
+  a.href = href;
+  a.textContent = label || 'Open on YouTube →';
+}
+
+function embedMusic(videoId) {
+  currentMusicVideoId = videoId;
+  const autoplay = musicPlaying ? 1 : 0;
+  document.getElementById('yt-wrap').innerHTML =
+    `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=${autoplay}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+}
+
+async function loadPlaylistTracks() {
+  const sel = document.getElementById('music-track');
+  if (!sel) return;
+
+  try {
+    setMusicStatus('Loading playlist…');
+    const resp = await fetch(`/api/youtube-playlist?list=${encodeURIComponent(PLAYLIST_LIST_ID)}`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!resp.ok) throw new Error(`Playlist failed (${resp.status})`);
+    const data = await resp.json();
+    const items = Array.isArray(data?.items) ? data.items : [];
+
+    sel.innerHTML = `<option value="">Select a track…</option>` + items.map(it =>
+      `<option value="${it.videoId}">${it.title}</option>`
+    ).join('');
+
+    setMusicStatus(items.length ? '' : 'No tracks found.');
+  } catch (e) {
+    sel.innerHTML = `<option value="">Couldn’t load tracks</option>`;
+    setMusicStatus('Couldn’t load playlist.');
+    console.warn(e);
+  }
+}
+
+function selectTrack() {
+  const sel = document.getElementById('music-track');
+  const now = document.getElementById('music-now');
+  if (!sel) return;
+
+  const videoId = sel.value || null;
+  if (!videoId) {
+    currentMusicVideoId = null;
+    document.getElementById('yt-wrap').innerHTML = '';
+    setMusicLink(null);
+    setMusicStatus('');
+    if (now) now.textContent = 'Mellow playlist';
+    return;
+  }
+
+  const title = sel.options[sel.selectedIndex]?.textContent || 'Selected track';
+  if (now) now.textContent = title;
+  setMusicLink(`https://music.youtube.com/watch?v=${videoId}&list=${PLAYLIST_LIST_ID}`, 'Open on YouTube Music →');
+  embedMusic(videoId);
+  if (musicPlaying) setMusicStatus('Playing.');
+}
+
+function toggleMusic() {
+  const btn = document.getElementById('music-toggle');
+  musicPlaying = !musicPlaying;
+  if (btn) btn.textContent = musicPlaying ? 'Pause' : 'Play';
+
+  if (!currentMusicVideoId) {
+    setMusicStatus(musicPlaying ? 'Pick a track first.' : '');
+    return;
+  }
+
+  if (!musicPlaying) {
+    document.getElementById('yt-wrap').innerHTML = '';
+    setMusicStatus('Paused.');
+    return;
+  }
+
+  embedMusic(currentMusicVideoId);
+  setMusicStatus('Playing.');
+}
+
+let contentInited = false;
+function initContent() {
+  if (contentInited) return;
+  contentInited = true;
+  initDate();
+  renderAff();
+  renderStory();
+  renderCarousel();
+  renderPhotos();
+  loadPlaylistTracks();
+  qTimer = setInterval(() => qGo(qIdx + 1), 5500);
+}
+
+// keyboard nav
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const book = bookEl();
+  if (!book) return;
+  const idx = Math.round(book.scrollLeft / book.clientWidth);
+  if (e.key === 'ArrowLeft') goPage(Math.max(0, idx - 1));
+  if (e.key === 'ArrowRight') goPage(Math.min(6, idx + 1));
+});
+
+// prevent accidental vertical wheel scroll
+document.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+  e.preventDefault();
+  const book = bookEl();
+  if (book) book.scrollLeft += e.deltaY;
+}, { passive: false });
+</script>
+</body>
+</html>
